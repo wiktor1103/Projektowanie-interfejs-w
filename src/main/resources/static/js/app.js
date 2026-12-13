@@ -27,7 +27,7 @@
   };
   const GENDERS = [{ k: 'K', label: 'Kobieta' }, { k: 'M', label: 'Mężczyzna' }, { k: 'N', label: 'Neutralna' }];
   const ZWROT = { K: 'Droga', M: 'Drogi', N: 'Witaj' };
-  const PLACEHOLDERS = ['zwrot', 'imie', 'nazwisko', 'rola'];
+  const PLACEHOLDERS = ['imie', 'nazwisko'];
 
   const THEMES = {
     klasyczny: { name: 'Klasyczny', desc: 'Złote i czerwone bombki na jodłowej zieleni.' },
@@ -146,8 +146,11 @@
   const validRecipients = () => state.recipients.filter(r => r.valid);
 
   // ---------- Personalizacja ----------
+  const DEFAULT_WISHES = 'Życzę Ci spokojnych, ciepłych Świąt w gronie bliskich oraz szczęśliwego Nowego Roku pełnego zdrowia i sukcesów.';
+  const wishes = () => state.wishes ?? DEFAULT_WISHES;
+  const roleLine = role => role === '_ogolna' ? '' : ROLES[role].text.replace(/^\{zwrot\} \{imie\},\s*/, '');
   function ruleText(role) {
-    return state.rules[role] ?? ROLES[role].text;
+    return ['{zwrot} {imie},', roleLine(role), wishes()].filter(x => x.trim()).join('\n\n');
   }
   function personalize(r, text) {
     const g = normGender(r.plec); const role = normRole(r.rola);
@@ -276,7 +279,12 @@ ${c.signature ? `<tr><td align="center" style="padding:10px 40px 36px;font-famil
       };
       const g = normGender(r.plec);
       return `<tr class="${r.valid ? '' : 'row--err'}">
-        <td>${r.line}</td>${cell('imie')}${cell('nazwisko')}${cell('email', 'email')}${cell('rola')}
+        <td>${r.line}</td>${cell('imie')}${cell('nazwisko')}${cell('email', 'email')}
+        <td><label class="visually-hidden" for="c-${r.id}-rola">Stanowisko, wiersz ${r.line}</label>
+          <select id="c-${r.id}-rola" data-id="${r.id}" data-k="rola">
+            <option value="">— brak —</option>${Object.entries(ROLES).filter(([k]) => k !== '_ogolna').map(([k, v]) => `<option value="${k}" ${normRole(r.rola) === k && r.rola ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}
+            ${r.rola && normRole(r.rola) === '_ogolna' ? `<option value="${esc(r.rola)}" selected>${esc(r.rola)}</option>` : ''}
+          </select></td>
         <td><label class="visually-hidden" for="c-${r.id}-plec">Płeć, wiersz ${r.line}</label>
           <select id="c-${r.id}-plec" data-id="${r.id}" data-k="plec">
             <option value="" ${g === 'N' ? 'selected' : ''}>—</option><option value="K" ${g === 'K' ? 'selected' : ''}>K</option><option value="M" ${g === 'M' ? 'selected' : ''}>M</option>
@@ -329,19 +337,13 @@ ${c.signature ? `<tr><td align="center" style="padding:10px 40px 36px;font-famil
 
   // ---------- Krok 3 ----------
   function renderRules() {
-    if (!ROLES[state.selectedRule]) state.selectedRule = 'programista';
-    const role = state.selectedRule;
-    $('#roleList').innerHTML = Object.entries(ROLES).map(([key, v]) => `<li><button type="button" class="role-tab" data-role="${key}" aria-pressed="${role === key}">
-      <span>${esc(v.name)}</span><span class="role-tab__state">${state.rules[key] !== undefined ? 'zmieniona' : ''}</span></button></li>`).join('');
-    $('#editorTitle').textContent = `Życzenia dla: ${ROLES[role].name}`;
     const ta = $('#ruleText');
-    if (document.activeElement !== ta) ta.value = ruleText(role);
-    // podgląd odmiany dla kobiety i mężczyzny
-    const ex = g => (t => t.length > 110 ? t.slice(0, 110) + '…' : t)(personalize({ imie: { K: 'Anna', M: 'Jan', N: 'Alex' }[g], nazwisko: '', rola: role === '_ogolna' ? '' : key0(role, g), plec: g }, ta.value).replace(/\s+/g, ' '));
-    $('#genderPreview').innerHTML = `<li><strong>Kobieta:</strong> ${esc(ex('K'))}</li><li><strong>Mężczyzna:</strong> ${esc(ex('M'))}</li><li><strong>Brak płci:</strong> ${esc(ex('N'))}</li>`;
+    if (document.activeElement !== ta) ta.value = wishes();
+    const sample = validRecipients()[0] || { imie: 'Anna', nazwisko: 'Kowalska', rola: 'programista', plec: 'K' };
+    $('#wishFrame').srcdoc = renderCard(state.theme, messageFor(sample).body);
+    $('#wishWho').textContent = `Podgląd dla: ${sample.imie} ${sample.nazwisko}`.trim();
     checkPlaceholders();
   }
-  const key0 = (role, g) => ROLES[role][g] || role;
   function checkPlaceholders() {
     const ta = $('#ruleText');
     const unknown = [...ta.value.matchAll(/\{(\w*)\}/g)].map(m => m[1]).filter(k => !PLACEHOLDERS.includes(k));
@@ -444,7 +446,7 @@ ${c.signature ? `<tr><td align="center" style="padding:10px 40px 36px;font-famil
   const STEP_NAMES = ['Adresaci', 'Szablon', 'Treść', 'Podgląd', 'Wysyłka'];
   function canEnter(step) {
     if (step >= 2 && validRecipients().length === 0) return 'Dodaj co najmniej jednego adresata z poprawnym adresem e-mail.';
-    if (step >= 4 && !Object.keys(state.rules).filter(k => ROLES[k]).every(k => state.rules[k].trim())) return 'Któraś z reguł ma pustą treść. Uzupełnij ją w kroku „Treść”.';
+    if (step >= 4 && !wishes().trim()) return 'Życzenia są puste. Uzupełnij ją w kroku „Treść”.';
     return '';
   }
   function updateStepper() {
@@ -533,27 +535,11 @@ ${c.signature ? `<tr><td align="center" style="padding:10px 40px 36px;font-famil
   $('#customReset').addEventListener('click', () => { state.custom = {}; save(); renderCustomizer(); $('#customStatus').textContent = 'Przywrócono wygląd motywu.'; });
   $('#customizer').addEventListener('focusout', e => { if (e.target.id && e.target.id.startsWith('c')) renderThemes(); });
 
-  $('#subject').value = state.subject;
-  $('#subject').addEventListener('input', e => { state.subject = e.target.value; save(); });
-  $('#roleList').addEventListener('click', e => {
-    const b = e.target.closest('[data-role]'); if (!b) return;
-    state.selectedRule = b.dataset.role; save(); $('#ruleText').value = ruleText(b.dataset.role); renderRules();
-    $(`[data-role="${b.dataset.role}"]`).focus();
-  });
   $('#ruleText').addEventListener('input', e => {
-    const role = state.selectedRule;
-    if (e.target.value === ROLES[role].text) delete state.rules[role]; else state.rules[role] = e.target.value;
-    save(); renderRules();
+    state.wishes = e.target.value; save(); renderRules();
   });
-  $$('.chip').forEach(c => c.addEventListener('click', () => {
-    const ta = $('#ruleText'); const s = ta.selectionStart ?? ta.value.length;
-    ta.value = ta.value.slice(0, s) + c.dataset.ph + ta.value.slice(ta.selectionEnd ?? s);
-    ta.focus(); ta.selectionStart = ta.selectionEnd = s + c.dataset.ph.length;
-    ta.dispatchEvent(new Event('input'));
-  }));
   $('#resetRuleBtn').addEventListener('click', () => {
-    delete state.rules[state.selectedRule]; save();
-    $('#ruleText').value = ruleText(state.selectedRule); renderRules();
+    delete state.wishes; save(); $('#ruleText').value = wishes(); renderRules();
   });
 
   $('#prevBtn').addEventListener('click', () => { state.previewIndex--; save(); renderPreview(); });
@@ -598,7 +584,7 @@ ${c.signature ? `<tr><td align="center" style="padding:10px 40px 36px;font-famil
   $('#nextStepBtn').addEventListener('click', () => go(state.step + 1));
   $('#resetBtn').addEventListener('click', () => {
     if (!state.recipients.length || window.confirm('Usunąć wszystkie dane i zacząć od nowa?')) {
-      localStorage.removeItem(STORE); state = defaults(); $('#importStatus').innerHTML = ''; $('#subject').value = state.subject; go(1);
+      localStorage.removeItem(STORE); state = defaults(); $('#importStatus').innerHTML = ''; go(1);
     }
   });
 

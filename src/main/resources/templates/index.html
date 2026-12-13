@@ -58,7 +58,7 @@
           <caption class="visually-hidden">Lista adresatów. Komórki można edytować.</caption>
           <thead><tr>
             <th scope="col">#</th><th scope="col">Imię</th><th scope="col">Nazwisko</th><th scope="col">E-mail</th>
-            <th scope="col">Rola</th><th scope="col">Płeć</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Akcje</span></th>
+            <th scope="col">Stanowisko</th><th scope="col">Płeć</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Akcje</span></th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -98,34 +98,21 @@
   <!-- KROK 3 -->
   <section class="step" data-step="3" aria-labelledby="h3" hidden>
     <h1 id="h3">Krok 3: Ułóż życzenia</h1>
-    <p class="lead">Wybierz rolę i wpisz życzenia. Forma (Drogi/Droga, programista/programistka) dopasuje się sama do płci adresata.</p>
+    <p class="lead">Wpisz życzenia dla wszystkich. Powitanie (Drogi/Droga) i dopisek dla stanowiska dodamy sami na podstawie danych z pliku CSV.</p>
 
-    <div class="field">
-      <label for="subject">Temat wiadomości</label>
-      <input type="text" id="subject" value="Wesołych Świąt, {imie}!">
-    </div>
-
-    <div class="personalize">
-      <nav aria-label="Role">
-        <ul class="role-list" id="roleList"></ul>
-      </nav>
+    <div class="personalize personalize--simple">
       <div class="editor">
-        <h2 class="h2" id="editorTitle">Życzenia dla: …</h2>
         <div class="field">
-          <label for="ruleText">Treść życzeń</label>
-          <textarea id="ruleText" rows="7" aria-describedby="ruleHelp ruleError"></textarea>
+          <label for="ruleText">Twoje życzenia</label>
+          <textarea id="ruleText" rows="9" aria-describedby="ruleHelp ruleError"></textarea>
+          <p class="hint" id="ruleHelp">Możesz wpisać {imie}, a w kartce pojawi się imię adresata.</p>
           <p class="error" id="ruleError" role="alert"></p>
         </div>
-        <div class="chips" aria-label="Wstaw pole">
-          <button type="button" class="chip" data-ph="{zwrot}">{zwrot}</button>
-          <button type="button" class="chip" data-ph="{imie}">{imie}</button>
-          <button type="button" class="chip" data-ph="{nazwisko}">{nazwisko}</button>
-          <button type="button" class="chip" data-ph="{rola}">{rola}</button>
-        </div>
-        <p class="hint" id="ruleHelp">Kliknij pole, by wstawić je w tekst. {zwrot} to Drogi / Droga / Witaj.</p>
-        <h3 class="opt-label">Tak zacznie się kartka:</h3>
-        <ul class="gender-preview" id="genderPreview" aria-live="polite"></ul>
-        <button type="button" class="btn btn--text" id="resetRuleBtn">Przywróć domyślną treść</button>
+        <button type="button" class="btn btn--text" id="resetRuleBtn">Przywróć domyślne życzenia</button>
+      </div>
+      <div class="customizer__preview">
+        <p class="hint" id="wishWho"></p>
+        <iframe id="wishFrame" title="Podgląd kartki z życzeniami"></iframe>
       </div>
     </div>
   </section>
