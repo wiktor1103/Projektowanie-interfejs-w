@@ -1,0 +1,14 @@
+﻿imie;nazwisko;email;rola;plec
+Anna;Kowalska;anna.kowalska@example.com;programista;K
+Piotr;Nowak;piotr.nowak@example.com;programista;M
+Katarzyna;Wiśniewska;katarzyna.wisniewska@example.com;tester;K
+Paweł;Wójcik;pawel.wojcik@example.com;tester;M
+Magdalena;Kamińska;magdalena.kaminska@example.com;manager;K
+Marek;Lewandowski;marek.lewandowski@example.com;manager;M
+Agnieszka;Zielińska;agnieszka.zielinska@example.com;hr;K
+Tomasz;Szymański;tomasz.szymanski@example.com;hr;M
+Zofia;Woźniak;zofia.wozniak@example.com;grafik;K
+Michał;Dąbrowski;michal.dabrowski@example.com;grafik;M
+Ola;Kozłowska;ola.kozlowska@example.com;;K
+Kacper;Jankowski;kacper.jankowski@example.com;;M
+Alex;Mazur;alex.mazur@example.com;programista;
