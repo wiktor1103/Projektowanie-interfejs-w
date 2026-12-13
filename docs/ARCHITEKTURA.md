@@ -379,3 +379,11 @@ Mailpit przechwytuje każdą wiadomość – podgląd na http://localhost:8025.
 2. **Import adresatów** – parsowanie CSV, mapowanie kolumn, walidacja i edycja w tabeli.
 3. **Szablony, personalizacja i podgląd** – 3 szablony e-maili, reguły rola × płeć z odmianą, podgląd komputer/telefon.
 4. **Wysyłka i dopracowanie** – wysyłka testowa i masowa, postęp, raport z ponowieniem; przegląd dostępności, testy jednostkowe (CSV, walidacja, personalizacja).
+
+## 6. Stan realizacji (wersja 1.0)
+
+W pierwszej wersji, ze względu na termin, część logiki działa w przeglądarce (`static/js/app.js`): parsowanie CSV, walidacja,
+personalizacja i render kartki. Stan kampanii trzyma `localStorage` zamiast sesji serwera. Backend Spring Boot serwuje widok
+Thymeleaf i wysyła pojedyncze kartki przez `POST /api/wyslij` (Spring Mail → Mailpit). Front wysyła kartki po kolei
+(3 równolegle), co daje pasek postępu, raport i ponawianie nieudanych. Przeniesienie personalizacji na serwer
+(zgodnie z sekcją 3) to naturalny następny krok.

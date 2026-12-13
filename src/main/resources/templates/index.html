@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kartkownia – spersonalizowane kartki świąteczne</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Przejdź do treści</a>
+
+<header class="topbar">
+  <div class="container topbar__inner">
+    <span class="logo" aria-hidden="true">❄</span>
+    <span class="brand">Kartkownia</span>
+    <button type="button" class="btn btn--text" id="resetBtn">Zacznij od nowa</button>
+  </div>
+</header>
+
+<nav class="container stepper" aria-label="Kroki kreatora">
+  <ol id="stepper">
+    <li><button type="button" data-goto="1"><span class="stepper__num">1</span><span class="stepper__label">Adresaci</span></button></li>
+    <li><button type="button" data-goto="2"><span class="stepper__num">2</span><span class="stepper__label">Szablon</span></button></li>
+    <li><button type="button" data-goto="3"><span class="stepper__num">3</span><span class="stepper__label">Treść</span></button></li>
+    <li><button type="button" data-goto="4"><span class="stepper__num">4</span><span class="stepper__label">Podgląd</span></button></li>
+    <li><button type="button" data-goto="5"><span class="stepper__num">5</span><span class="stepper__label">Wysyłka</span></button></li>
+  </ol>
+  <p class="stepper__mobile" id="stepperMobile" aria-hidden="true"></p>
+</nav>
+
+<main id="main" class="container" tabindex="-1">
+
+  <!-- KROK 1 -->
+  <section class="step" data-step="1" aria-labelledby="h1">
+    <h1 id="h1">Krok 1: Dodaj adresatów</h1>
+    <p class="lead">Wgraj plik CSV z listą osób. Obsługujemy separatory <kbd>;</kbd> i <kbd>,</kbd> oraz polskie znaki.</p>
+
+    <div class="dropzone" id="dropzone">
+      <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      <p><strong>Przeciągnij plik CSV tutaj</strong> albo</p>
+      <label class="btn btn--primary" for="fileInput">Wybierz plik</label>
+      <input type="file" id="fileInput" accept=".csv,text/csv" class="visually-hidden">
+      <p class="hint">lub <button type="button" class="btn btn--link" id="sampleBtn">użyj przykładowych danych</button></p>
+    </div>
+
+    <div id="importStatus" role="status" aria-live="polite"></div>
+
+    <div id="importResult" hidden>
+      <fieldset class="mapping">
+        <legend>Dopasuj kolumny z pliku</legend>
+        <div class="mapping__grid" id="mappingGrid"></div>
+      </fieldset>
+
+      <div class="summary" id="summary" aria-live="polite"></div>
+      <label class="check"><input type="checkbox" id="onlyErrors"> Pokaż tylko wiersze z błędami</label>
+
+      <div class="table-wrap">
+        <table class="table" id="recipientsTable">
+          <caption class="visually-hidden">Lista adresatów. Komórki można edytować.</caption>
+          <thead><tr>
+            <th scope="col">#</th><th scope="col">Imię</th><th scope="col">Nazwisko</th><th scope="col">E-mail</th>
+            <th scope="col">Rola</th><th scope="col">Płeć</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Akcje</span></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <button type="button" class="btn btn--secondary" id="addRowBtn">+ Dodaj adresata ręcznie</button>
+    </div>
+  </section>
+
+  <!-- KROK 2 -->
+  <section class="step" data-step="2" aria-labelledby="h2" hidden>
+    <h1 id="h2">Krok 2: Wybierz motyw kartki</h1>
+    <p class="lead">Motyw zmienia wygląd kartki. Treść ustawisz w następnym kroku.</p>
+    <div class="themes" role="radiogroup" aria-labelledby="h2" id="themes"></div>
+  </section>
+
+  <!-- KROK 3 -->
+  <section class="step" data-step="3" aria-labelledby="h3" hidden>
+    <h1 id="h3">Krok 3: Ułóż życzenia</h1>
+    <p class="lead">Każda rola i płeć może dostać inne życzenia. Gdy w danych brakuje roli lub płci, użyjemy wersji neutralnej.</p>
+
+    <div class="field">
+      <label for="subject">Temat wiadomości</label>
+      <input type="text" id="subject" value="Wesołych Świąt, {imie}!">
+    </div>
+
+    <div class="personalize">
+      <div>
+        <h2 class="h2">Reguły: rola × płeć</h2>
+        <p class="hint">Kliknij komórkę, aby edytować jej treść.</p>
+        <div class="table-wrap">
+          <table class="table rules" id="rulesTable">
+            <caption class="visually-hidden">Tabela reguł treści życzeń według roli i płci</caption>
+            <thead><tr><th scope="col">Rola</th><th scope="col">Kobieta</th><th scope="col">Mężczyzna</th><th scope="col">Neutralna</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="editor">
+        <h2 class="h2" id="editorTitle">Edytujesz: …</h2>
+        <div class="field">
+          <label for="ruleText">Treść życzeń</label>
+          <textarea id="ruleText" rows="8" aria-describedby="ruleHelp ruleError"></textarea>
+          <p class="hint" id="ruleHelp">Wstaw pole, klikając przycisk poniżej. Pola zostaną zastąpione danymi adresata.</p>
+          <p class="error" id="ruleError" role="alert"></p>
+        </div>
+        <div class="chips" aria-label="Wstaw pole">
+          <button type="button" class="chip" data-ph="{zwrot}">{zwrot}</button>
+          <button type="button" class="chip" data-ph="{imie}">{imie}</button>
+          <button type="button" class="chip" data-ph="{nazwisko}">{nazwisko}</button>
+          <button type="button" class="chip" data-ph="{rola}">{rola}</button>
+        </div>
+        <p class="hint"><strong>{zwrot}</strong> = Drogi / Droga / Witaj, <strong>{rola}</strong> = np. programista / programistka.</p>
+        <button type="button" class="btn btn--text" id="resetRuleBtn">Przywróć domyślną treść</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- KROK 4 -->
+  <section class="step" data-step="4" aria-labelledby="h4" hidden>
+    <h1 id="h4">Krok 4: Podgląd</h1>
+    <div class="preview-bar">
+      <div class="pager">
+        <button type="button" class="btn btn--icon" id="prevBtn" aria-label="Poprzedni adresat">←</button>
+        <p id="previewWho" aria-live="polite"></p>
+        <button type="button" class="btn btn--icon" id="nextBtn" aria-label="Następny adresat">→</button>
+      </div>
+      <div class="segmented" role="group" aria-label="Rozmiar podglądu">
+        <button type="button" class="segmented__btn" data-device="desktop" aria-pressed="true">Komputer</button>
+        <button type="button" class="segmented__btn" data-device="mobile" aria-pressed="false">Telefon</button>
+      </div>
+    </div>
+    <p class="hint" id="previewRule"></p>
+    <div class="preview-frame" id="previewWrap">
+      <iframe id="previewFrame" title="Podgląd kartki"></iframe>
+    </div>
+  </section>
+
+  <!-- KROK 5 -->
+  <section class="step" data-step="5" aria-labelledby="h5" hidden>
+    <h1 id="h5">Krok 5: Wysyłka</h1>
+
+    <div class="card">
+      <h2 class="h2">Wyślij kartkę testową</h2>
+      <p class="hint">Sprawdź, jak kartka wygląda w skrzynce, zanim wyślesz ją wszystkim. Wiadomości trafiają do Mailpit: <a href="http://localhost:8025" target="_blank" rel="noopener">localhost:8025</a>.</p>
+      <form id="testForm" class="test-form" novalidate>
+        <div class="field">
+          <label for="testEmail">Twój e-mail</label>
+          <input type="email" id="testEmail" autocomplete="email" required aria-describedby="testError">
+          <p class="error" id="testError"></p>
+        </div>
+        <div class="field">
+          <label for="testAs">Dane adresata do kartki</label>
+          <select id="testAs"></select>
+        </div>
+        <button type="submit" class="btn btn--secondary" id="testBtn">Wyślij test</button>
+      </form>
+      <div id="testStatus" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="h2">Wysyłka do wszystkich</h2>
+      <p id="sendInfo"></p>
+      <button type="button" class="btn btn--primary" id="sendAllBtn">Wyślij kartki</button>
+
+      <div id="progressBox" hidden>
+        <label for="progress" id="progressLabel">Wysyłanie…</label>
+        <progress id="progress" max="100" value="0"></progress>
+      </div>
+      <div id="sendStatus" role="status" aria-live="polite"></div>
+      <div id="report" hidden></div>
+    </div>
+  </section>
+
+  <div class="wizard-nav">
+    <button type="button" class="btn btn--secondary" id="backBtn">← Wstecz</button>
+    <p class="wizard-nav__msg error" id="navError" role="alert"></p>
+    <button type="button" class="btn btn--primary" id="nextStepBtn">Dalej →</button>
+  </div>
+</main>
+
+<!-- Okno potwierdzenia -->
+<div class="modal" id="confirmModal" hidden>
+  <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h2 id="confirmTitle" class="h2">Wysłać kartki?</h2>
+    <p id="confirmText"></p>
+    <div class="modal__actions">
+      <button type="button" class="btn btn--secondary" id="confirmCancel">Anuluj</button>
+      <button type="button" class="btn btn--primary" id="confirmOk">Tak, wyślij</button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer container"><p>Kartkownia · wiadomości wysyłane są wyłącznie do lokalnego serwera testowego Mailpit.</p></footer>
+
+<script th:src="@{/js/app.js}" src="/js/app.js"></script>
+</body>
+</html>
