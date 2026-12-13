@@ -224,3 +224,31 @@ details.mapping[open] summary { margin-bottom: var(--s3); }
 .field--inline { flex-direction: row; align-items: center; gap: var(--s3); }
 .field--inline input[type=color] { width: 56px; height: 40px; border: 1.5px solid #8b8478; border-radius: 8px; padding: 2px; background: #fff; cursor: pointer; }
 .rules td button { text-align: center; }
+
+/* ===== Edytor kartki v2 ===== */
+.customizer { grid-template-columns: 1fr 1fr; }
+.opt-group { margin-bottom: var(--s3); }
+.opt-row { display: flex; flex-wrap: wrap; gap: var(--s4); }
+.opt-label { font-size: .95rem; font-weight: 700; margin: 0 0 var(--s2); font-family: var(--f-body); color: var(--c-text); }
+.opts { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.opt { font: inherit; font-size: .9rem; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; min-height: 40px; background: #fff; color: var(--c-text); border: 1.5px solid var(--c-border); border-radius: 999px; cursor: pointer; }
+.opt:hover { border-color: var(--c-primary); }
+.opt[aria-pressed=true] { border-color: var(--c-accent); background: #fff5f5; box-shadow: 0 0 0 3px rgba(163,38,42,.15); font-weight: 700; }
+.swatch { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; gap: 1px; border: 1px solid rgba(0,0,0,.2); overflow: hidden; }
+.swatch span { width: 6px; height: 12px; border-radius: 2px; }
+.swatch--theme { background: #f4efe6; font-size: .8rem; color: var(--c-gold); }
+.customizer__preview { position: sticky; top: var(--s3); }
+/* ===== Krok 3 v2 ===== */
+.personalize { grid-template-columns: 240px 1fr; }
+.role-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.role-tab { width: 100%; display: flex; justify-content: space-between; align-items: center; font: inherit; font-weight: 600; text-align: left; padding: 12px 14px; min-height: 48px; background: #fff; color: var(--c-text); border: 1.5px solid var(--c-border); border-radius: var(--r); cursor: pointer; }
+.role-tab[aria-pressed=true] { border-color: var(--c-accent); background: #fff5f5; box-shadow: 0 0 0 3px rgba(163,38,42,.15); }
+.role-tab__state { font-size: .8rem; color: var(--c-success); font-weight: 600; }
+.gender-preview { list-style: none; padding: 12px 14px; margin: 0 0 var(--s2); background: #faf7f1; border-radius: var(--r); font-size: .92rem; }
+.gender-preview li { margin-bottom: 4px; }
+@media (max-width: 860px) {
+  .personalize { grid-template-columns: 1fr; }
+  .role-list { flex-direction: row; flex-wrap: wrap; }
+  .role-tab { width: auto; }
+  .customizer { grid-template-columns: 1fr; }
+}

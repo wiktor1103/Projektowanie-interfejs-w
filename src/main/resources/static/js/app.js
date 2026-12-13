@@ -40,7 +40,7 @@
   // ---------- Stan ----------
   const STORE = 'kartkownia.v1';
   const defaults = () => ({ step: 1, headers: [], rows: [], mapping: {}, recipients: [], fileName: '',
-    theme: 'klasyczny', custom: {}, subject: 'Wesołych Świąt, {imie}!', rules: {}, selectedRule: 'programista|K',
+    theme: 'klasyczny', custom: {}, subject: 'Wesołych Świąt, {imie}!', rules: {}, selectedRule: 'programista',
     previewIndex: 0, device: 'desktop', results: null, nextId: 1 });
   let state = load();
 
@@ -145,8 +145,8 @@
   const validRecipients = () => state.recipients.filter(r => r.valid);
 
   // ---------- Personalizacja ----------
-  function ruleText(role, g) {
-    return state.rules[`${role}|${g}`] ?? ROLES[role].text;
+  function ruleText(role) {
+    return state.rules[role] ?? ROLES[role].text;
   }
   function personalize(r, text) {
     const g = normGender(r.plec); const role = normRole(r.rola);
@@ -156,50 +156,82 @@
   }
   function messageFor(r) {
     const g = normGender(r.plec); const role = normRole(r.rola);
-    return { role, g, body: personalize(r, ruleText(role, g)), subject: personalize(r, state.subject) };
+    return { role, g, body: personalize(r, ruleText(role)), subject: personalize(r, state.subject) };
   }
 
   // ---------- Szablony kartek (HTML e-maila, inline CSS) ----------
-  const DECOR = { brak: '', sniezki: '❄ ❅ ❆', choinki: '🎄 🎄 🎄', prezenty: '🎁 ⭐ 🎁', mikolaj: '🎅 🦌 🛷', gwiazdki: '✦ ★ ✦' };
-  const DEFAULT_CUSTOM = { title: '', signature: '— Z najlepszymi życzeniami —', bg: '', card: '', accent: '', decor: '', fontSize: 17, align: 'left' };
+  const DECOR = { domyslna: null, brak: '', sniezki: '❄ ❅ ❆', choinki: '🎄 🎄 🎄', prezenty: '🎁 ⭐ 🎁', mikolaj: '🎅 🦌 🛷', gwiazdki: '✦ ★ ✦', dzwonki: '🔔 🕯 🔔' };
+  const PALETTES = {
+    domyslna: null,
+    jodla: { name: 'Jodła', bg: '#1F4D3A', card: '#FFFDF8', accent: '#8a6a1f', text: '#22272B' },
+    czerwien: { name: 'Czerwień', bg: '#8E1F24', card: '#FFF8F0', accent: '#A3262A', text: '#2b1d10' },
+    noc: { name: 'Zimowa noc', bg: '#14213D', card: '#F7F9FC', accent: '#1F3B73', text: '#1c2333' },
+    snieg: { name: 'Śnieg', bg: '#E8EEF2', card: '#FFFFFF', accent: '#2E5E7E', text: '#22272B' },
+    zloto: { name: 'Złoto', bg: '#2B2118', card: '#FFF9EC', accent: '#8a6a1f', text: '#2b1d10' },
+    pastel: { name: 'Pastel', bg: '#F3E6E8', card: '#FFFFFF', accent: '#9C3D54', text: '#2b2226' }
+  };
+  const FONTS = {
+    elegancka: { name: 'Elegancka', head: 'Georgia, "Times New Roman", serif', body: 'Georgia, serif' },
+    nowoczesna: { name: 'Nowoczesna', head: 'Helvetica, Arial, sans-serif', body: 'Helvetica, Arial, sans-serif' },
+    odreczna: { name: 'Odręczna', head: '"Segoe Script", "Brush Script MT", "Comic Sans MS", cursive', body: '"Trebuchet MS", Arial, sans-serif' }
+  };
+  const FRAMES = { brak: { name: 'Bez ramki' }, cienka: { name: 'Cienka' }, podwojna: { name: 'Podwójna' }, przerywana: { name: 'Przerywana' } };
+  const SIZES = { S: 15, M: 17, L: 20 };
+  const DEFAULT_CUSTOM = { title: '', signature: '— Z najlepszymi życzeniami —', palette: 'domyslna', accent: '', font: '', decor: 'domyslna', frame: 'brak', size: 'M', align: 'left' };
+  const THEME_BASE = {
+    klasyczny: { bg: '#1F4D3A', card: '#FFFDF8', text: '#22272B', accent: '#8a6a1f', font: 'elegancka', title: 'Wesołych Świąt', decor: '✦ ❄ ✦', size: 34 },
+    nowoczesny: { bg: '#EEF1F0', card: '#FFFFFF', text: '#22272B', accent: '#A3262A', font: 'nowoczesna', title: 'Wesołych Świąt.', decor: '', size: 30 },
+    humor: { bg: '#A3262A', card: '#FFF8E7', text: '#2b1d10', accent: '#A3262A', font: 'odreczna', title: 'Ho, ho, ho!', decor: '🎄🦌🎅', size: 34 }
+  };
 
   function renderCard(theme, body, customOverride) {
     const c = Object.assign({}, DEFAULT_CUSTOM, customOverride || state.custom || {});
-    const paras = esc(body).split(/\n{2,}/).map(p => p.replace(/\n/g, '<br>'));
-    const base = {
-      klasyczny: { bg: '#1F4D3A', card: '#FFFDF8', text: '#22272B', accent: '#8a6a1f', font: 'Georgia, serif', title: 'Wesołych Świąt', decor: '✦ ❄ ✦', size: 34 },
-      nowoczesny: { bg: '#EEF1F0', card: '#FFFFFF', text: '#22272B', accent: '#A3262A', font: 'Helvetica, Arial, sans-serif', title: 'Wesołych Świąt.', decor: '', size: 30 },
-      humor: { bg: '#A3262A', card: '#FFF8E7', text: '#2b1d10', accent: '#A3262A', font: '"Trebuchet MS", Arial, sans-serif', title: 'Ho, ho, ho!', decor: '🎄🦌🎅', size: 32 }
-    }[theme];
-    const t = { ...base, bg: c.bg || base.bg, card: c.card || base.card, accent: c.accent || base.accent };
-    const title = esc(c.title || base.title);
-    const decor = c.decor === '' ? base.decor : DECOR[c.decor] || '';
+    const base = THEME_BASE[theme];
+    const pal = PALETTES[c.palette] || {};
+    const t = { bg: pal.bg || base.bg, card: pal.card || base.card, text: pal.text || base.text, accent: c.accent || pal.accent || base.accent };
+    const font = FONTS[c.font] || FONTS[base.font];
+    const decor = DECOR[c.decor] == null ? base.decor : DECOR[c.decor];
+    const border = { brak: 'none', cienka: `2px solid ${t.accent}`, podwojna: `6px double ${t.accent}`, przerywana: `3px dashed ${t.accent}` }[c.frame] || 'none';
+    const paras = esc(body).split(/\n{2,}/).map(x => x.replace(/\n/g, '<br>'));
     const bar = theme === 'nowoczesny' ? `<div style="width:48px;height:6px;background:${t.accent};margin:0 auto 18px"></div>` : '';
-    const top = `${decor ? `<div style="font-size:${theme === 'humor' ? 44 : 30}px;letter-spacing:8px;color:${t.accent}">${decor}</div>` : ''}${bar}<h1 style="margin:8px 0 0;font-family:${t.font};font-size:${base.size}px;color:${t.accent};font-weight:${theme === 'klasyczny' ? 'normal' : 'bold'}">${title}</h1>`;
+    const top = `${decor ? `<div style="font-size:32px;letter-spacing:8px;color:${t.accent}">${decor}</div>` : ''}${bar}<h1 style="margin:8px 0 0;font-family:${font.head};font-size:${base.size}px;color:${t.accent};font-weight:${c.font === 'elegancka' || (!c.font && theme === 'klasyczny') ? 'normal' : 'bold'}">${esc(c.title || base.title)}</h1>`;
     const p = paras.map((x, i) => `<p style="margin:0 0 14px;${i === 0 ? 'font-weight:bold;' : ''}">${x}</p>`).join('');
     return `<!DOCTYPE html><html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:0;background:${t.bg}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${t.bg}"><tr><td align="center" style="padding:28px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${t.card};border-radius:14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${t.card};border-radius:14px;border:${border}">
 <tr><td align="center" style="padding:36px 28px 12px">${top}</td></tr>
-<tr><td style="padding:16px 36px 8px;font-family:${t.font};font-size:${Number(c.fontSize) || 17}px;line-height:1.6;color:${t.text};text-align:${c.align === 'center' ? 'center' : 'left'}">${p}</td></tr>
-${c.signature ? `<tr><td align="center" style="padding:8px 28px 32px;font-family:${t.font};font-size:15px;color:${t.accent}">${esc(c.signature).replace(/\n/g, '<br>')}</td></tr>` : '<tr><td style="padding:12px"></td></tr>'}
+<tr><td style="padding:16px 36px 8px;font-family:${font.body};font-size:${SIZES[c.size] || 17}px;line-height:1.6;color:${t.text};text-align:${c.align === 'center' ? 'center' : 'left'}">${p}</td></tr>
+${c.signature ? `<tr><td align="center" style="padding:8px 28px 32px;font-family:${font.head};font-size:16px;color:${t.accent}">${esc(c.signature).replace(/\n/g, '<br>')}</td></tr>` : '<tr><td style="padding:12px"></td></tr>'}
 </table></td></tr></table></body></html>`;
   }
 
   // ---------- Edytor wyglądu kartki ----------
+  function optionGroup(key, items, current, render) {
+    return Object.entries(items).map(([k, v]) => `<button type="button" class="opt" data-set="${key}" data-val="${k}" aria-pressed="${current === k}">${render(k, v)}</button>`).join('');
+  }
   function renderCustomizer() {
     const c = Object.assign({}, DEFAULT_CUSTOM, state.custom);
-    $('#cTitle').value = c.title; $('#cTitle').placeholder = { klasyczny: 'Wesołych Świąt', nowoczesny: 'Wesołych Świąt.', humor: 'Ho, ho, ho!' }[state.theme];
-    $('#cSignature').value = c.signature;
-    $('#cDecor').value = c.decor;
-    $('#c-accent').value = c.accent || { klasyczny: '#8a6a1f', nowoczesny: '#A3262A', humor: '#A3262A' }[state.theme];
+    const base = THEME_BASE[state.theme];
+    if (document.activeElement !== $('#cTitle')) { $('#cTitle').value = c.title; }
+    $('#cTitle').placeholder = base.title;
+    if (document.activeElement !== $('#cSignature')) $('#cSignature').value = c.signature;
+    $('#optPalette').innerHTML = optionGroup('palette', PALETTES, c.palette, (k, v) => v
+      ? `<span class="swatch" style="background:${v.bg}"><span style="background:${v.card}"></span><span style="background:${v.accent}"></span></span>${v.name}`
+      : `<span class="swatch swatch--theme" aria-hidden="true">✦</span>Z motywu`);
+    $('#optFont').innerHTML = optionGroup('font', { '': { name: 'Z motywu' }, ...FONTS }, c.font, (k, v) => `<span style="font-family:${v.head || 'inherit'};font-size:1.1rem">${v.name}</span>`);
+    $('#optDecor').innerHTML = optionGroup('decor', DECOR, c.decor, (k, v) => k === 'domyslna' ? 'Z motywu' : k === 'brak' ? 'Brak' : `<span aria-hidden="true">${v}</span><span class="visually-hidden">${k}</span>`);
+    $('#optFrame').innerHTML = optionGroup('frame', FRAMES, c.frame, (k, v) => v.name);
+    $('#optSize').innerHTML = optionGroup('size', { S: 'Mały', M: 'Średni', L: 'Duży' }, c.size, (k, v) => v);
+    $('#optAlign').innerHTML = optionGroup('align', { left: 'Do lewej', center: 'Do środka' }, c.align, (k, v) => v);
+    $('#c-accent').value = c.accent || (PALETTES[c.palette] || {}).accent || base.accent;
     updateCustomPreview();
   }
   function updateCustomPreview() {
     const sample = validRecipients()[0] || { imie: 'Anna', nazwisko: 'Kowalska', rola: 'programista', plec: 'K' };
     $('#customFrame').srcdoc = renderCard(state.theme, messageFor(sample).body);
   }
+  function setCustom(k, v) { state.custom = Object.assign({}, state.custom, { [k]: v }); save(); }
 
   // ---------- Krok 1: widok ----------
   function renderImport() {
@@ -283,18 +315,19 @@ ${c.signature ? `<tr><td align="center" style="padding:8px 28px 32px;font-family
 
   // ---------- Krok 3 ----------
   function renderRules() {
-    const isCustom = (r, g) => state.rules[`${r}|${g}`] !== undefined;
-    $('#rulesTable tbody').innerHTML = Object.entries(ROLES).map(([key, v]) => `<tr><th scope="row">${esc(v.name)}</th>${GENDERS.map(g => {
-      const id = `${key}|${g.k}`; const txt = ruleText(key, g.k).replace(/\s+/g, ' ');
-      return `<td><button type="button" data-rule="${id}" aria-pressed="${state.selectedRule === id}" aria-label="${esc(v.name)}, ${g.label}${isCustom(key, g.k) ? ', zmieniona' : ''}">
-        ${isCustom(key, g.k) ? '<span class="custom" aria-hidden="true">● </span>' : ''}${isCustom(key, g.k) ? 'Własna' : 'Domyślna'}</button></td>`;
-    }).join('')}</tr>`).join('');
-    const [role, g] = state.selectedRule.split('|');
-    $('#editorTitle').textContent = `Edytujesz: ${ROLES[role].name} – ${GENDERS.find(x => x.k === g).label.toLowerCase()}`;
+    if (!ROLES[state.selectedRule]) state.selectedRule = 'programista';
+    const role = state.selectedRule;
+    $('#roleList').innerHTML = Object.entries(ROLES).map(([key, v]) => `<li><button type="button" class="role-tab" data-role="${key}" aria-pressed="${role === key}">
+      <span>${esc(v.name)}</span><span class="role-tab__state">${state.rules[key] !== undefined ? 'zmieniona' : ''}</span></button></li>`).join('');
+    $('#editorTitle').textContent = `Życzenia dla: ${ROLES[role].name}`;
     const ta = $('#ruleText');
-    if (document.activeElement !== ta) ta.value = ruleText(role, g);
+    if (document.activeElement !== ta) ta.value = ruleText(role);
+    // podgląd odmiany dla kobiety i mężczyzny
+    const ex = g => (t => t.length > 110 ? t.slice(0, 110) + '…' : t)(personalize({ imie: { K: 'Anna', M: 'Jan', N: 'Alex' }[g], nazwisko: '', rola: role === '_ogolna' ? '' : key0(role, g), plec: g }, ta.value).replace(/\s+/g, ' '));
+    $('#genderPreview').innerHTML = `<li><strong>Kobieta:</strong> ${esc(ex('K'))}</li><li><strong>Mężczyzna:</strong> ${esc(ex('M'))}</li><li><strong>Brak płci:</strong> ${esc(ex('N'))}</li>`;
     checkPlaceholders();
   }
+  const key0 = (role, g) => ROLES[role][g] || role;
   function checkPlaceholders() {
     const ta = $('#ruleText');
     const unknown = [...ta.value.matchAll(/\{(\w*)\}/g)].map(m => m[1]).filter(k => !PLACEHOLDERS.includes(k));
@@ -313,7 +346,7 @@ ${c.signature ? `<tr><td align="center" style="padding:8px 28px 32px;font-family
     state.previewIndex = Math.max(0, Math.min(state.previewIndex, list.length - 1));
     const r = list[state.previewIndex]; const m = messageFor(r);
     $('#previewWho').textContent = `${r.imie} ${r.nazwisko} (${state.previewIndex + 1} z ${list.length})`;
-    $('#previewRule').innerHTML = `Temat: <strong>${esc(m.subject)}</strong> · Użyta reguła: ${esc(ROLES[m.role].name)} × ${GENDERS.find(g => g.k === m.g).label.toLowerCase()}`;
+    $('#previewRule').innerHTML = `Temat: <strong>${esc(m.subject)}</strong> · Życzenia dla: ${esc(ROLES[m.role].name)} (forma: ${GENDERS.find(g => g.k === m.g).label.toLowerCase()})`;
     $('#previewFrame').srcdoc = renderCard(state.theme, m.body);
     $('#prevBtn').disabled = state.previewIndex === 0;
     $('#nextBtn').disabled = state.previewIndex === list.length - 1;
@@ -397,7 +430,7 @@ ${c.signature ? `<tr><td align="center" style="padding:8px 28px 32px;font-family
   const STEP_NAMES = ['Adresaci', 'Szablon', 'Treść', 'Podgląd', 'Wysyłka'];
   function canEnter(step) {
     if (step >= 2 && validRecipients().length === 0) return 'Dodaj co najmniej jednego adresata z poprawnym adresem e-mail.';
-    if (step >= 4 && !Object.keys(state.rules).every(k => state.rules[k].trim())) return 'Któraś z reguł ma pustą treść. Uzupełnij ją w kroku „Treść”.';
+    if (step >= 4 && !Object.keys(state.rules).filter(k => ROLES[k]).every(k => state.rules[k].trim())) return 'Któraś z reguł ma pustą treść. Uzupełnij ją w kroku „Treść”.';
     return '';
   }
   function updateStepper() {
@@ -473,24 +506,29 @@ ${c.signature ? `<tr><td align="center" style="padding:8px 28px 32px;font-family
     e.preventDefault(); selectTheme(keys[i], true);
   });
 
-  const customMap = { cTitle: 'title', cSignature: 'signature', cDecor: 'decor', 'c-accent': 'accent' };
   $('#customizer').addEventListener('input', e => {
-    const k = customMap[e.target.id]; if (!k) return;
-    state.custom = Object.assign({}, state.custom, { [k]: e.target.value });
-    save(); updateCustomPreview();
+    const k = { cTitle: 'title', cSignature: 'signature', 'c-accent': 'accent' }[e.target.id]; if (!k) return;
+    setCustom(k, e.target.value); updateCustomPreview();
   });
-  $('#customReset').addEventListener('click', () => { state.custom = {}; save(); renderCustomizer(); renderThemes(); $('#customStatus').textContent = 'Przywrócono wygląd motywu.'; });
+  $('#customizer').addEventListener('click', e => {
+    const b = e.target.closest('[data-set]'); if (!b) return;
+    setCustom(b.dataset.set, b.dataset.val);
+    if (b.dataset.set === 'palette') setCustom('accent', '');
+    renderCustomizer(); $(`[data-set="${b.dataset.set}"][data-val="${b.dataset.val}"]`).focus();
+  });
+  $('#customReset').addEventListener('click', () => { state.custom = {}; save(); renderCustomizer(); $('#customStatus').textContent = 'Przywrócono wygląd motywu.'; });
+  $('#customizer').addEventListener('focusout', e => { if (e.target.id && e.target.id.startsWith('c')) renderThemes(); });
 
   $('#subject').value = state.subject;
   $('#subject').addEventListener('input', e => { state.subject = e.target.value; save(); });
-  $('#rulesTable').addEventListener('click', e => {
-    const b = e.target.closest('[data-rule]'); if (!b) return;
-    state.selectedRule = b.dataset.rule; save(); $('#ruleText').value = ruleText(...b.dataset.rule.split('|')); renderRules();
-    $('#ruleText').focus();
+  $('#roleList').addEventListener('click', e => {
+    const b = e.target.closest('[data-role]'); if (!b) return;
+    state.selectedRule = b.dataset.role; save(); $('#ruleText').value = ruleText(b.dataset.role); renderRules();
+    $(`[data-role="${b.dataset.role}"]`).focus();
   });
   $('#ruleText').addEventListener('input', e => {
-    const [role, g] = state.selectedRule.split('|');
-    if (e.target.value === ROLES[role].text) delete state.rules[state.selectedRule]; else state.rules[state.selectedRule] = e.target.value;
+    const role = state.selectedRule;
+    if (e.target.value === ROLES[role].text) delete state.rules[role]; else state.rules[role] = e.target.value;
     save(); renderRules();
   });
   $$('.chip').forEach(c => c.addEventListener('click', () => {
@@ -501,7 +539,7 @@ ${c.signature ? `<tr><td align="center" style="padding:8px 28px 32px;font-family
   }));
   $('#resetRuleBtn').addEventListener('click', () => {
     delete state.rules[state.selectedRule]; save();
-    $('#ruleText').value = ruleText(...state.selectedRule.split('|')); renderRules();
+    $('#ruleText').value = ruleText(state.selectedRule); renderRules();
   });
 
   $('#prevBtn').addEventListener('click', () => { state.previewIndex--; save(); renderPreview(); });

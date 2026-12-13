@@ -74,22 +74,23 @@
     <div class="themes" role="radiogroup" aria-labelledby="h2" id="themes"></div>
 
     <div class="customizer" id="customizer">
-      <form class="customizer__form" onsubmit="return false" aria-labelledby="customTitle">
-        <h2 class="h2" id="customTitle">Dostosuj kartkę</h2>
-        <p class="hint">Zmiany zapisują się same i dotyczą wszystkich kartek.</p>
-        <div class="field"><label for="cTitle">Nagłówek kartki</label><input type="text" id="cTitle" maxlength="60"></div>
-        <div class="field"><label for="cDecor">Ozdoba nad nagłówkiem</label>
-          <select id="cDecor">
-            <option value="">Domyślna dla motywu</option><option value="brak">Bez ozdoby</option><option value="sniezki">❄ Śnieżynki</option>
-            <option value="choinki">🎄 Choinki</option><option value="prezenty">🎁 Prezenty i gwiazdka</option><option value="mikolaj">🎅 Mikołaj z reniferem</option><option value="gwiazdki">✦ Gwiazdki</option>
-          </select></div>
-        <div class="field field--inline"><label for="c-accent">Kolor nagłówka</label><input type="color" id="c-accent"></div>
-        <div class="field"><label for="cSignature">Podpis</label><textarea id="cSignature" rows="2" maxlength="120"></textarea></div>
-        <div class="customizer__actions">
-          <button type="button" class="btn btn--text" id="customReset">Przywróć wygląd motywu</button>
+      <div class="customizer__form">
+        <h2 class="h2">Dostosuj kartkę</h2>
+        <p class="hint">Kliknij opcję, a zmiana od razu pojawi się na kartce obok.</p>
+        <div class="field"><label for="cTitle">Nagłówek</label><input type="text" id="cTitle" maxlength="60"></div>
+        <div class="opt-group"><h3 class="opt-label" id="lPalette">Kolory</h3><div class="opts" id="optPalette" role="group" aria-labelledby="lPalette"></div>
+          <div class="field field--inline"><label for="c-accent">Własny kolor nagłówka</label><input type="color" id="c-accent"></div></div>
+        <div class="opt-group"><h3 class="opt-label" id="lDecor">Ozdoba</h3><div class="opts" id="optDecor" role="group" aria-labelledby="lDecor"></div></div>
+        <div class="opt-group"><h3 class="opt-label" id="lFont">Czcionka</h3><div class="opts" id="optFont" role="group" aria-labelledby="lFont"></div></div>
+        <div class="opt-group"><h3 class="opt-label" id="lFrame">Ramka</h3><div class="opts" id="optFrame" role="group" aria-labelledby="lFrame"></div></div>
+        <div class="opt-row">
+          <div class="opt-group"><h3 class="opt-label" id="lSize">Wielkość tekstu</h3><div class="opts" id="optSize" role="group" aria-labelledby="lSize"></div></div>
+          <div class="opt-group"><h3 class="opt-label" id="lAlign">Wyrównanie</h3><div class="opts" id="optAlign" role="group" aria-labelledby="lAlign"></div></div>
         </div>
+        <div class="field"><label for="cSignature">Podpis</label><textarea id="cSignature" rows="2" maxlength="120"></textarea></div>
+        <button type="button" class="btn btn--text" id="customReset">Przywróć wygląd motywu</button>
         <p id="customStatus" class="hint" role="status" aria-live="polite"></p>
-      </form>
+      </div>
       <div class="customizer__preview"><iframe id="customFrame" title="Podgląd na żywo dostosowanej kartki"></iframe></div>
     </div>
   </section>
@@ -97,7 +98,7 @@
   <!-- KROK 3 -->
   <section class="step" data-step="3" aria-labelledby="h3" hidden>
     <h1 id="h3">Krok 3: Ułóż życzenia</h1>
-    <p class="lead">Każda rola i płeć może dostać inne życzenia. Gdy w danych brakuje roli lub płci, użyjemy wersji neutralnej.</p>
+    <p class="lead">Wybierz rolę i wpisz życzenia. Forma (Drogi/Droga, programista/programistka) dopasuje się sama do płci adresata.</p>
 
     <div class="field">
       <label for="subject">Temat wiadomości</label>
@@ -105,23 +106,14 @@
     </div>
 
     <div class="personalize">
-      <div>
-        <h2 class="h2">Reguły: rola × płeć</h2>
-        <p class="hint">Kliknij komórkę, aby edytować jej treść.</p>
-        <div class="table-wrap">
-          <table class="table rules" id="rulesTable">
-            <caption class="visually-hidden">Tabela reguł treści życzeń według roli i płci</caption>
-            <thead><tr><th scope="col">Rola</th><th scope="col">Kobieta</th><th scope="col">Mężczyzna</th><th scope="col">Neutralna</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
+      <nav aria-label="Role">
+        <ul class="role-list" id="roleList"></ul>
+      </nav>
       <div class="editor">
-        <h2 class="h2" id="editorTitle">Edytujesz: …</h2>
+        <h2 class="h2" id="editorTitle">Życzenia dla: …</h2>
         <div class="field">
           <label for="ruleText">Treść życzeń</label>
-          <textarea id="ruleText" rows="8" aria-describedby="ruleHelp ruleError"></textarea>
-          <p class="hint" id="ruleHelp">Wstaw pole, klikając przycisk poniżej. Pola zostaną zastąpione danymi adresata.</p>
+          <textarea id="ruleText" rows="7" aria-describedby="ruleHelp ruleError"></textarea>
           <p class="error" id="ruleError" role="alert"></p>
         </div>
         <div class="chips" aria-label="Wstaw pole">
@@ -130,7 +122,9 @@
           <button type="button" class="chip" data-ph="{nazwisko}">{nazwisko}</button>
           <button type="button" class="chip" data-ph="{rola}">{rola}</button>
         </div>
-        <p class="hint"><strong>{zwrot}</strong> = Drogi / Droga / Witaj, <strong>{rola}</strong> = np. programista / programistka.</p>
+        <p class="hint" id="ruleHelp">Kliknij pole, by wstawić je w tekst. {zwrot} to Drogi / Droga / Witaj.</p>
+        <h3 class="opt-label">Tak zacznie się kartka:</h3>
+        <ul class="gender-preview" id="genderPreview" aria-live="polite"></ul>
         <button type="button" class="btn btn--text" id="resetRuleBtn">Przywróć domyślną treść</button>
       </div>
     </div>
