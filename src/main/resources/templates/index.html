@@ -73,6 +73,35 @@
     <h1 id="h2">Krok 2: Wybierz motyw kartki</h1>
     <p class="lead">Motyw zmienia wygląd kartki. Treść ustawisz w następnym kroku.</p>
     <div class="themes" role="radiogroup" aria-labelledby="h2" id="themes"></div>
+
+    <div class="customizer" id="customizer">
+      <form class="customizer__form" onsubmit="return false" aria-labelledby="customTitle">
+        <h2 class="h2" id="customTitle">Dostosuj kartkę</h2>
+        <p class="hint">Zmiany od razu widać na podglądzie obok. Dotyczą kartek wszystkich adresatów.</p>
+        <div class="field"><label for="cTitle">Nagłówek kartki</label><input type="text" id="cTitle" maxlength="60"></div>
+        <div class="field"><label for="cDecor">Ozdoba nad nagłówkiem</label>
+          <select id="cDecor">
+            <option value="">Domyślna dla motywu</option><option value="brak">Bez ozdoby</option><option value="sniezki">❄ Śnieżynki</option>
+            <option value="choinki">🎄 Choinki</option><option value="prezenty">🎁 Prezenty i gwiazdka</option><option value="mikolaj">🎅 Mikołaj z reniferem</option><option value="gwiazdki">✦ Gwiazdki</option>
+          </select></div>
+        <fieldset class="colors"><legend>Kolory</legend>
+          <label for="c-bg">Tło <input type="color" id="c-bg"></label>
+          <label for="c-card">Kartka <input type="color" id="c-card"></label>
+          <label for="c-accent">Nagłówek i podpis <input type="color" id="c-accent"></label>
+        </fieldset>
+        <div class="field"><label for="cFont">Wielkość tekstu życzeń: <output id="cFontOut" for="cFont"></output></label>
+          <input type="range" id="cFont" min="14" max="24" step="1"></div>
+        <div class="field"><label for="cAlign">Wyrównanie tekstu</label>
+          <select id="cAlign"><option value="left">Do lewej</option><option value="center">Do środka</option></select></div>
+        <div class="field"><label for="cSignature">Podpis</label><textarea id="cSignature" rows="2" maxlength="120"></textarea></div>
+        <div class="customizer__actions">
+          <button type="button" class="btn btn--primary" id="customApply">Zapisz wygląd</button>
+          <button type="button" class="btn btn--text" id="customReset">Przywróć wygląd motywu</button>
+        </div>
+        <p id="customStatus" class="hint" role="status" aria-live="polite"></p>
+      </form>
+      <div class="customizer__preview"><iframe id="customFrame" title="Podgląd na żywo dostosowanej kartki"></iframe></div>
+    </div>
   </section>
 
   <!-- KROK 3 -->

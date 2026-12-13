@@ -149,6 +149,17 @@ textarea { resize: vertical; }
 .theme__name { font-weight: 700; display: flex; justify-content: space-between; }
 .theme__desc { color: var(--c-muted); font-size: .9rem; margin: 4px 0 0; }
 
+/* ===== Customizer ===== */
+.customizer { display: grid; grid-template-columns: 1fr 1.2fr; gap: var(--s4); margin-top: var(--s5); background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 16px; padding: var(--s4); }
+.customizer__preview { background: #e9e4da; border-radius: 12px; padding: var(--s3); }
+.customizer__preview iframe { width: 100%; height: 560px; border: 0; border-radius: 8px; background: #fff; }
+.colors { border: 0; padding: 0; margin: 0 0 var(--s3); display: flex; flex-wrap: wrap; gap: var(--s3); }
+.colors label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: .9rem; }
+.colors input[type=color] { width: 64px; height: 40px; border: 1.5px solid #8b8478; border-radius: 8px; padding: 2px; background: #fff; cursor: pointer; }
+input[type=range] { accent-color: var(--c-primary); min-height: 32px; }
+.customizer__actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+@media (max-width: 860px) { .customizer { grid-template-columns: 1fr; } }
+
 /* ===== Personalize ===== */
 .personalize { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--s4); align-items: start; }
 .rules td button { width: 100%; text-align: left; background: #faf7f1; border: 1px solid var(--c-border); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: .85rem; cursor: pointer; color: var(--c-text); min-height: 44px; }

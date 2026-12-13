@@ -40,7 +40,7 @@
   // ---------- Stan ----------
   const STORE = 'kartkownia.v1';
   const defaults = () => ({ step: 1, headers: [], rows: [], mapping: {}, recipients: [], fileName: '',
-    theme: 'klasyczny', subject: 'Wesołych Świąt, {imie}!', rules: {}, selectedRule: 'programista|K',
+    theme: 'klasyczny', custom: {}, subject: 'Wesołych Świąt, {imie}!', rules: {}, selectedRule: 'programista|K',
     previewIndex: 0, device: 'desktop', results: null, nextId: 1 });
   let state = load();
 
@@ -160,25 +160,47 @@
   }
 
   // ---------- Szablony kartek (HTML e-maila, inline CSS) ----------
-  function renderCard(theme, body) {
+  const DECOR = { brak: '', sniezki: '❄ ❅ ❆', choinki: '🎄 🎄 🎄', prezenty: '🎁 ⭐ 🎁', mikolaj: '🎅 🦌 🛷', gwiazdki: '✦ ★ ✦' };
+  const DEFAULT_CUSTOM = { title: '', signature: '— Z najlepszymi życzeniami —', bg: '', card: '', accent: '', decor: '', fontSize: 17, align: 'left' };
+
+  function renderCard(theme, body, customOverride) {
+    const c = Object.assign({}, DEFAULT_CUSTOM, customOverride || state.custom || {});
     const paras = esc(body).split(/\n{2,}/).map(p => p.replace(/\n/g, '<br>'));
-    const t = {
-      klasyczny: { bg: '#1F4D3A', card: '#FFFDF8', head: '#1F4D3A', text: '#22272B', accent: '#8a6a1f', font: 'Georgia, serif',
-        top: '<div style="font-size:30px;letter-spacing:10px;color:#8a6a1f">✦ ❄ ✦</div><h1 style="margin:8px 0 0;font-family:Georgia,serif;font-size:34px;color:#1F4D3A;font-weight:normal">Wesołych Świąt</h1>' },
-      nowoczesny: { bg: '#EEF1F0', card: '#FFFFFF', head: '#111', text: '#22272B', accent: '#A3262A', font: 'Helvetica, Arial, sans-serif',
-        top: '<div style="width:48px;height:6px;background:#A3262A;margin:0 auto 18px"></div><h1 style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:30px;color:#111;letter-spacing:-0.5px">Wesołych Świąt.</h1>' },
-      humor: { bg: '#A3262A', card: '#FFF8E7', head: '#A3262A', text: '#2b1d10', accent: '#1F4D3A', font: '"Trebuchet MS", Arial, sans-serif',
-        top: '<div style="font-size:44px">🎄🦌🎅</div><h1 style="margin:6px 0 0;font-family:\'Trebuchet MS\',Arial,sans-serif;font-size:32px;color:#A3262A">Ho, ho, ho!</h1>' }
+    const base = {
+      klasyczny: { bg: '#1F4D3A', card: '#FFFDF8', text: '#22272B', accent: '#8a6a1f', font: 'Georgia, serif', title: 'Wesołych Świąt', decor: '✦ ❄ ✦', size: 34 },
+      nowoczesny: { bg: '#EEF1F0', card: '#FFFFFF', text: '#22272B', accent: '#A3262A', font: 'Helvetica, Arial, sans-serif', title: 'Wesołych Świąt.', decor: '', size: 30 },
+      humor: { bg: '#A3262A', card: '#FFF8E7', text: '#2b1d10', accent: '#A3262A', font: '"Trebuchet MS", Arial, sans-serif', title: 'Ho, ho, ho!', decor: '🎄🦌🎅', size: 32 }
     }[theme];
+    const t = { ...base, bg: c.bg || base.bg, card: c.card || base.card, accent: c.accent || base.accent };
+    const title = esc(c.title || base.title);
+    const decor = c.decor === '' ? base.decor : DECOR[c.decor] || '';
+    const bar = theme === 'nowoczesny' ? `<div style="width:48px;height:6px;background:${t.accent};margin:0 auto 18px"></div>` : '';
+    const top = `${decor ? `<div style="font-size:${theme === 'humor' ? 44 : 30}px;letter-spacing:8px;color:${t.accent}">${decor}</div>` : ''}${bar}<h1 style="margin:8px 0 0;font-family:${t.font};font-size:${base.size}px;color:${t.accent};font-weight:${theme === 'klasyczny' ? 'normal' : 'bold'}">${title}</h1>`;
     const p = paras.map((x, i) => `<p style="margin:0 0 14px;${i === 0 ? 'font-weight:bold;' : ''}">${x}</p>`).join('');
     return `<!DOCTYPE html><html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:0;background:${t.bg}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${t.bg}"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${t.card};border-radius:14px">
-<tr><td align="center" style="padding:36px 28px 12px">${t.top}</td></tr>
-<tr><td style="padding:16px 36px 8px;font-family:${t.font};font-size:17px;line-height:1.6;color:${t.text}">${p}</td></tr>
-<tr><td align="center" style="padding:8px 28px 32px;font-family:${t.font};font-size:14px;color:${t.accent}">— Z najlepszymi życzeniami —</td></tr>
+<tr><td align="center" style="padding:36px 28px 12px">${top}</td></tr>
+<tr><td style="padding:16px 36px 8px;font-family:${t.font};font-size:${Number(c.fontSize) || 17}px;line-height:1.6;color:${t.text};text-align:${c.align === 'center' ? 'center' : 'left'}">${p}</td></tr>
+${c.signature ? `<tr><td align="center" style="padding:8px 28px 32px;font-family:${t.font};font-size:15px;color:${t.accent}">${esc(c.signature).replace(/\n/g, '<br>')}</td></tr>` : '<tr><td style="padding:12px"></td></tr>'}
 </table></td></tr></table></body></html>`;
+  }
+
+  // ---------- Edytor wyglądu kartki ----------
+  function renderCustomizer() {
+    const c = Object.assign({}, DEFAULT_CUSTOM, state.custom);
+    $('#cTitle').value = c.title; $('#cTitle').placeholder = { klasyczny: 'Wesołych Świąt', nowoczesny: 'Wesołych Świąt.', humor: 'Ho, ho, ho!' }[state.theme];
+    $('#cSignature').value = c.signature;
+    $('#cDecor').value = c.decor;
+    $('#cFont').value = c.fontSize; $('#cFontOut').textContent = `${c.fontSize} px`;
+    $('#cAlign').value = c.align;
+    ['bg', 'card', 'accent'].forEach(k => { $(`#c-${k}`).value = c[k] || { bg: '#1F4D3A', card: '#FFFDF8', accent: '#8a6a1f' }[k]; });
+    updateCustomPreview();
+  }
+  function updateCustomPreview() {
+    const sample = validRecipients()[0] || { imie: 'Anna', nazwisko: 'Kowalska', rola: 'programista', plec: 'K' };
+    $('#customFrame').srcdoc = renderCard(state.theme, messageFor(sample).body);
   }
 
   // ---------- Krok 1: widok ----------
@@ -256,7 +278,7 @@
     }).join('');
   }
   function selectTheme(k, focus) {
-    state.theme = k; save(); renderThemes();
+    state.theme = k; save(); renderThemes(); renderCustomizer();
     if (focus) $(`[data-theme="${k}"]`).focus();
   }
 
@@ -402,7 +424,7 @@
     if (state.step === 3 && !checkPlaceholders() && step > 3) { $('#navError').textContent = 'Popraw treść życzeń, zanim przejdziesz dalej.'; return; }
     state.step = step; save();
     $$('.step').forEach(s => { s.hidden = Number(s.dataset.step) !== step; });
-    ({ 1: renderImport, 2: renderThemes, 3: renderRules, 4: renderPreview, 5: renderSend })[step]();
+    ({ 1: renderImport, 2: () => { renderThemes(); renderCustomizer(); }, 3: renderRules, 4: renderPreview, 5: renderSend })[step]();
     updateStepper();
     document.title = `${STEP_NAMES[step - 1]} – Kartkownia`;
     if (focus) { const h = $(`.step[data-step="${step}"] h1`); h.setAttribute('tabindex', '-1'); h.focus(); }
@@ -453,6 +475,16 @@
     else return;
     e.preventDefault(); selectTheme(keys[i], true);
   });
+
+  const customMap = { cTitle: 'title', cSignature: 'signature', cDecor: 'decor', cFont: 'fontSize', cAlign: 'align', 'c-bg': 'bg', 'c-card': 'card', 'c-accent': 'accent' };
+  $('#customizer').addEventListener('input', e => {
+    const k = customMap[e.target.id]; if (!k) return;
+    state.custom = Object.assign({}, state.custom, { [k]: e.target.value });
+    if (k === 'fontSize') $('#cFontOut').textContent = `${e.target.value} px`;
+    save(); updateCustomPreview();
+  });
+  $('#customReset').addEventListener('click', () => { state.custom = {}; save(); renderCustomizer(); renderThemes(); $('#customStatus').textContent = 'Przywrócono wygląd motywu.'; });
+  $('#customApply').addEventListener('click', () => { renderThemes(); $('#customStatus').textContent = 'Zmiany zapisane – zobaczysz je w podglądzie i w wysłanych kartkach.'; });
 
   $('#subject').value = state.subject;
   $('#subject').addEventListener('input', e => { state.subject = e.target.value; save(); });
