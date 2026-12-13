@@ -2,8 +2,8 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     ports:
-      - "8026:8025"   # podglad skrzynki: http://localhost:8026
-      - "1026:1025"   # SMTP dla uruchomienia bez Dockera (mvn spring-boot:run)
+      - "8026:8025"   # podglad skrzynki testowej: http://localhost:8026
+      - "1026:1025"
 
   app:
     build: .
@@ -12,6 +12,12 @@ services:
     ports:
       - "8080:8080"   # aplikacja: http://localhost:8080
     environment:
-      SPRING_MAIL_HOST: mailpit
-      SPRING_MAIL_PORT: "1025"
+      # Domyslnie Mailpit (test). Prawdziwa wysylka: uzupelnij plik .env (patrz .env.example).
+      SPRING_MAIL_HOST: ${SMTP_HOST:-mailpit}
+      SPRING_MAIL_PORT: ${SMTP_PORT:-1025}
+      SPRING_MAIL_USERNAME: ${SMTP_USER:-}
+      SPRING_MAIL_PASSWORD: ${SMTP_PASSWORD:-}
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: ${SMTP_AUTH:-false}
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: ${SMTP_STARTTLS:-false}
+      KARTKOWNIA_FROM: ${MAIL_FROM:-Kartkownia <kartki@kartkownia.local>}
       KARTKOWNIA_MAILPIT_URL: http://localhost:8026

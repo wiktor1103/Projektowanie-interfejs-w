@@ -14,7 +14,12 @@ docker compose up -d --build
 - aplikacja: http://localhost:8080
 - skrzynka Mailpit: http://localhost:8026
 
-Żadne prawdziwe maile nie wychodzą – wszystko trafia do Mailpit.
+Domyślnie wiadomości trafiają do testowego Mailpit.
+
+### Wysyłka na prawdziwe adresy
+
+Skopiuj `.env.example` jako `.env`, wpisz dane serwera SMTP (np. Gmail z hasłem aplikacji) i uruchom ponownie:
+`docker compose up -d --build`. Plik `.env` nie trafia do repozytorium.
 
 Bez Dockera dla aplikacji (wymaga Javy 21 i Mavena): `docker compose up -d mailpit`, potem `mvn spring-boot:run`.
 
