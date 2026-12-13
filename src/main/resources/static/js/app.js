@@ -27,7 +27,7 @@
   };
   const GENDERS = [{ k: 'K', label: 'Kobieta' }, { k: 'M', label: 'Mężczyzna' }, { k: 'N', label: 'Neutralna' }];
   const ZWROT = { K: 'Droga', M: 'Drogi', N: 'Witaj' };
-  const PLACEHOLDERS = ['imie', 'nazwisko'];
+  const PLACEHOLDERS = ['imie', 'wolacz', 'nazwisko'];
 
   const THEMES = {
     klasyczny: { name: 'Klasyczny', desc: 'Złote i czerwone bombki na jodłowej zieleni.' },
@@ -150,12 +150,44 @@
   const wishes = () => state.wishes ?? DEFAULT_WISHES;
   const roleLine = role => role === '_ogolna' ? '' : ROLES[role].text.replace(/^\{zwrot\} \{imie\},\s*/, '');
   function ruleText(role) {
-    return ['{zwrot} {imie},', roleLine(role), wishes()].filter(x => x.trim()).join('\n\n');
+    return ['{zwrot} {wolacz},', roleLine(role), wishes()].filter(x => x.trim()).join('\n\n');
   }
+  // ---------- Wołacz (Drogi Piotrze, Droga Anno) ----------
+  // VOCATIVE-START
+  const VOC_EXCEPTIONS = {
+    'paweł': 'Pawle', 'piotr': 'Piotrze', 'kacper': 'Kacprze', 'aleksander': 'Aleksandrze', 'olek': 'Olku', 'ola': 'Olu', 'ala': 'Alu', 'ela': 'Elu', 'ula': 'Ulu',
+    'jerzy': 'Jerzy', 'antoni': 'Antoni', 'alex': 'Aleksie', 'max': 'Maksie', 'bóg': 'Boże', 'tomek': 'Tomku', 'franek': 'Franku', 'józef': 'Józefie'
+  };
+  function vocative(name, g) {
+    const raw = String(name || '').trim();
+    if (!raw || g === 'N' || raw.includes(' ')) return raw;
+    const low = raw.toLowerCase();
+    const keepCase = v => raw[0] === raw[0].toUpperCase() ? v[0].toUpperCase() + v.slice(1) : v;
+    if (VOC_EXCEPTIONS[low]) return keepCase(VOC_EXCEPTIONS[low]);
+    const base = raw.slice(0, -1);
+    if (low.endsWith('a')) {
+      if (/(si|zi|ci|ni|dzi|l)a$/.test(low) && (low.length <= 5 || /(si|zi|ci|ni)a$/.test(low))) return base + 'u'; // Kasia → Kasiu, Ola → Olu
+      return base + 'o';                                                            // Anna → Anno, Maria → Mario, Kuba → Kubo
+    }
+    if (g === 'K') return raw;                                                      // Nel, Beatrycze
+    if (/[oiyuieę]$/.test(low)) return raw;
+    if (low.endsWith('ek')) return raw.slice(0, -2) + 'ku';                          // Marek → Marku
+    if (/(sz|cz|rz|ż|ch|h|j|k|g|l|ń)$/.test(low)) return raw + 'u';                  // Tomasz → Tomaszu, Maciej → Macieju
+    if (low.endsWith('ł')) return base + 'le';                                       // Michał → Michale
+    if (low.endsWith('er')) return raw.slice(0, -2) + 'rze';                         // Kacper → Kacprze
+    if (low.endsWith('r')) return raw + 'ze';                                        // Wiktor → Wiktorze
+    if (low.endsWith('st')) return raw.slice(0, -2) + 'ście';
+    if (low.endsWith('t')) return base + 'cie';                                      // Robert → Robercie
+    if (low.endsWith('d')) return raw + 'zie';                                       // Dawid → Dawidzie
+    if (low.endsWith('x')) return base + 'ksie';
+    return raw + 'ie';                                                               // Jan → Janie, Adam → Adamie
+  }
+  // VOCATIVE-END
+
   function personalize(r, text) {
     const g = normGender(r.plec); const role = normRole(r.rola);
     const rolaForm = role === '_ogolna' ? (r.rola || '') : ROLES[role][g];
-    const vals = { zwrot: ZWROT[g], imie: r.imie, nazwisko: r.nazwisko, rola: rolaForm };
+    const vals = { zwrot: ZWROT[g], wolacz: vocative(r.imie, g), imie: r.imie, nazwisko: r.nazwisko, rola: rolaForm };
     return text.replace(/\{(\w+)\}/g, (m, k) => (k in vals ? vals[k] : m));
   }
   function messageFor(r) {
