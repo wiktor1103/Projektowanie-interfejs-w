@@ -193,9 +193,7 @@ ${c.signature ? `<tr><td align="center" style="padding:8px 28px 32px;font-family
     $('#cTitle').value = c.title; $('#cTitle').placeholder = { klasyczny: 'Wesołych Świąt', nowoczesny: 'Wesołych Świąt.', humor: 'Ho, ho, ho!' }[state.theme];
     $('#cSignature').value = c.signature;
     $('#cDecor').value = c.decor;
-    $('#cFont').value = c.fontSize; $('#cFontOut').textContent = `${c.fontSize} px`;
-    $('#cAlign').value = c.align;
-    ['bg', 'card', 'accent'].forEach(k => { $(`#c-${k}`).value = c[k] || { bg: '#1F4D3A', card: '#FFFDF8', accent: '#8a6a1f' }[k]; });
+    $('#c-accent').value = c.accent || { klasyczny: '#8a6a1f', nowoczesny: '#A3262A', humor: '#A3262A' }[state.theme];
     updateCustomPreview();
   }
   function updateCustomPreview() {
@@ -214,6 +212,7 @@ ${c.signature ? `<tr><td align="center" style="padding:8px 28px 32px;font-family
     $('#mappingGrid').innerHTML = FIELDS.map(f => `<div class="field"><label for="map-${f.key}">${f.label}${f.required ? ' <span aria-hidden="true">*</span><span class="visually-hidden">(wymagane)</span>' : ''}</label>
       <select id="map-${f.key}" data-map="${f.key}">${opts}</select></div>`).join('');
     FIELDS.forEach(f => { $(`#map-${f.key}`).value = state.mapping[f.key] ?? -1; });
+    $('#mappingBox').open = FIELDS.some(f => f.required && !(state.mapping[f.key] >= 0));
 
     const ok = state.recipients.filter(r => r.valid).length;
     const bad = state.recipients.length - ok;
@@ -221,7 +220,7 @@ ${c.signature ? `<tr><td align="center" style="padding:8px 28px 32px;font-family
       (bad ? `<span class="badge badge--err">⚠ ${bad} do poprawy</span>` : '') +
       (state.fileName ? `<span class="hint">Plik: ${esc(state.fileName)}</span>` : '');
 
-    const only = $('#onlyErrors').checked;
+    const only = false;
     $('#recipientsTable tbody').innerHTML = state.recipients.filter(r => !only || !r.valid).map(r => {
       const cell = (k, type = 'text') => {
         const err = r.errors[k]; const id = `c-${r.id}-${k}`;
@@ -288,7 +287,7 @@ ${c.signature ? `<tr><td align="center" style="padding:8px 28px 32px;font-family
     $('#rulesTable tbody').innerHTML = Object.entries(ROLES).map(([key, v]) => `<tr><th scope="row">${esc(v.name)}</th>${GENDERS.map(g => {
       const id = `${key}|${g.k}`; const txt = ruleText(key, g.k).replace(/\s+/g, ' ');
       return `<td><button type="button" data-rule="${id}" aria-pressed="${state.selectedRule === id}" aria-label="${esc(v.name)}, ${g.label}${isCustom(key, g.k) ? ', zmieniona' : ''}">
-        ${isCustom(key, g.k) ? '<span class="custom" aria-hidden="true">● </span>' : ''}${esc(txt.slice(0, 42))}…</button></td>`;
+        ${isCustom(key, g.k) ? '<span class="custom" aria-hidden="true">● </span>' : ''}${isCustom(key, g.k) ? 'Własna' : 'Domyślna'}</button></td>`;
     }).join('')}</tr>`).join('');
     const [role, g] = state.selectedRule.split('|');
     $('#editorTitle').textContent = `Edytujesz: ${ROLES[role].name} – ${GENDERS.find(x => x.k === g).label.toLowerCase()}`;
@@ -325,7 +324,6 @@ ${c.signature ? `<tr><td align="center" style="padding:8px 28px 32px;font-family
   // ---------- Krok 5 ----------
   function renderSend() {
     const list = validRecipients();
-    $('#testAs').innerHTML = list.map((r, i) => `<option value="${i}">${esc(r.imie)} ${esc(r.nazwisko)} (${esc(ROLES[normRole(r.rola)].name)})</option>`).join('');
     const skipped = state.recipients.length - list.length;
     $('#sendInfo').innerHTML = `Kartki trafią do <strong>${list.length} ${plural(list.length, 'osoby', 'osób', 'osób')}</strong>.` +
       (skipped ? ` ${skipped} ${plural(skipped, 'wiersz z błędem zostanie pominięty', 'wiersze z błędami zostaną pominięte', 'wierszy z błędami zostanie pominiętych')}.` : '');
@@ -445,7 +443,6 @@ ${c.signature ? `<tr><td align="center" style="padding:8px 28px 32px;font-family
     const k = e.target.dataset.map; if (!k) return;
     state.mapping[k] = Number(e.target.value); buildRecipients(); renderImport(); updateStepper();
   });
-  $('#onlyErrors').addEventListener('change', renderImport);
   $('#recipientsTable').addEventListener('change', e => {
     const { id, k } = e.target.dataset; if (!id) return;
     const r = state.recipients.find(x => x.id === Number(id)); r[k] = e.target.value.trim();
@@ -476,15 +473,13 @@ ${c.signature ? `<tr><td align="center" style="padding:8px 28px 32px;font-family
     e.preventDefault(); selectTheme(keys[i], true);
   });
 
-  const customMap = { cTitle: 'title', cSignature: 'signature', cDecor: 'decor', cFont: 'fontSize', cAlign: 'align', 'c-bg': 'bg', 'c-card': 'card', 'c-accent': 'accent' };
+  const customMap = { cTitle: 'title', cSignature: 'signature', cDecor: 'decor', 'c-accent': 'accent' };
   $('#customizer').addEventListener('input', e => {
     const k = customMap[e.target.id]; if (!k) return;
     state.custom = Object.assign({}, state.custom, { [k]: e.target.value });
-    if (k === 'fontSize') $('#cFontOut').textContent = `${e.target.value} px`;
     save(); updateCustomPreview();
   });
   $('#customReset').addEventListener('click', () => { state.custom = {}; save(); renderCustomizer(); renderThemes(); $('#customStatus').textContent = 'Przywrócono wygląd motywu.'; });
-  $('#customApply').addEventListener('click', () => { renderThemes(); $('#customStatus').textContent = 'Zmiany zapisane – zobaczysz je w podglądzie i w wysłanych kartkach.'; });
 
   $('#subject').value = state.subject;
   $('#subject').addEventListener('input', e => { state.subject = e.target.value; save(); });
@@ -526,7 +521,7 @@ ${c.signature ? `<tr><td align="center" style="padding:8px 28px 32px;font-family
       $('#testError').textContent = 'Wpisz poprawny adres e-mail, np. ja@firma.pl.'; input.focus(); return;
     }
     input.removeAttribute('aria-invalid'); $('#testError').textContent = '';
-    const r = validRecipients()[Number($('#testAs').value) || 0];
+    const r = validRecipients()[0];
     const btn = $('#testBtn'); btn.disabled = true;
     $('#testStatus').innerHTML = alertHtml('info', 'Wysyłam kartkę testową…', true);
     const res = await sendOne(r, email);

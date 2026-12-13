@@ -217,3 +217,10 @@ progress { width: 100%; height: 18px; accent-color: var(--c-primary); margin: va
   .preview-frame { padding: var(--s2); }
   .test-form .btn { margin-top: 0; width: 100%; }
 }
+
+/* ===== Uproszczenia ===== */
+details.mapping summary { cursor: pointer; font-weight: 600; color: var(--c-primary); min-height: 32px; }
+details.mapping[open] summary { margin-bottom: var(--s3); }
+.field--inline { flex-direction: row; align-items: center; gap: var(--s3); }
+.field--inline input[type=color] { width: 56px; height: 40px; border: 1.5px solid #8b8478; border-radius: 8px; padding: 2px; background: #fff; cursor: pointer; }
+.rules td button { text-align: center; }
