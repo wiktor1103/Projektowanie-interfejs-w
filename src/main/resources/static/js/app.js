@@ -30,9 +30,10 @@
   const PLACEHOLDERS = ['zwrot', 'imie', 'nazwisko', 'rola'];
 
   const THEMES = {
-    klasyczny: { name: 'Klasyczny', desc: 'Elegancka zieleń i złoto, szeryfowa typografia.' },
-    nowoczesny: { name: 'Nowoczesny', desc: 'Minimalizm, dużo bieli i wyrazisty akcent.' },
-    humor: { name: 'Z humorem', desc: 'Kolorowo i z przymrużeniem oka.' }
+    klasyczny: { name: 'Klasyczny', desc: 'Złote i czerwone bombki na jodłowej zieleni.' },
+    nowoczesny: { name: 'Nowoczesny', desc: 'Geometryczne choinki, jasno i minimalistycznie.' },
+    humor: { name: 'Z humorem', desc: 'Wesoły bałwan w czapce Mikołaja.' },
+    gwiazda: { name: 'Gwiezdna noc', desc: 'Złota gwiazda na granatowym niebie.' }
   };
 
   const SAMPLE_CSV = 'imie;nazwisko;email;rola;plec\nAnna;Kowalska;anna.kowalska@example.com;programista;K\nJan;Nowak;jan.nowak@example.com;manager;M\nOla;Wiśniewska;ola.w@example.com;;K\nPiotr;Zieliński;piotr.zielinski@example.com;tester;M\nKasia;Lewandowska;kasia.lew@example.com;grafik;K\nMarek;Wójcik;marek.wojcik@example;hr;M\nAlex;Kamiński;alex.k@example.com;programista;\nJan;Nowak;jan.nowak@example.com;manager;M';
@@ -160,49 +161,62 @@
   }
 
   // ---------- Szablony kartek (HTML e-maila, inline CSS) ----------
-  const DECOR = { domyslna: null, brak: '', sniezki: '❄ ❅ ❆', choinki: '🎄 🎄 🎄', prezenty: '🎁 ⭐ 🎁', mikolaj: '🎅 🦌 🛷', gwiazdki: '✦ ★ ✦', dzwonki: '🔔 🕯 🔔' };
+  const ART = { domyslna: null, bombki: 'Bombki', choinki: 'Choinki', balwan: 'Bałwan', gwiazda: 'Gwiazda', brak: 'Bez obrazka' };
+  const artUrl = name => `${location.origin}/cards/${name}.png`;
   const PALETTES = {
     domyslna: null,
-    jodla: { name: 'Jodła', bg: '#1F4D3A', card: '#FFFDF8', accent: '#8a6a1f', text: '#22272B' },
-    czerwien: { name: 'Czerwień', bg: '#8E1F24', card: '#FFF8F0', accent: '#A3262A', text: '#2b1d10' },
-    noc: { name: 'Zimowa noc', bg: '#14213D', card: '#F7F9FC', accent: '#1F3B73', text: '#1c2333' },
-    snieg: { name: 'Śnieg', bg: '#E8EEF2', card: '#FFFFFF', accent: '#2E5E7E', text: '#22272B' },
+    jodla: { name: 'Jodła', bg: '#163d2e', card: '#FFFDF8', accent: '#8a6a1f', text: '#2a2a2a' },
+    czerwien: { name: 'Czerwień', bg: '#7d1a1f', card: '#FFF9F2', accent: '#A3262A', text: '#2b1d10' },
+    noc: { name: 'Zimowa noc', bg: '#141f40', card: '#F8F9FC', accent: '#2c4a8a', text: '#1c2333' },
+    snieg: { name: 'Śnieg', bg: '#dfe7ec', card: '#FFFFFF', accent: '#2E5E7E', text: '#22272B' },
     zloto: { name: 'Złoto', bg: '#2B2118', card: '#FFF9EC', accent: '#8a6a1f', text: '#2b1d10' },
-    pastel: { name: 'Pastel', bg: '#F3E6E8', card: '#FFFFFF', accent: '#9C3D54', text: '#2b2226' }
+    pastel: { name: 'Pastel', bg: '#efdfe3', card: '#FFFFFF', accent: '#9C3D54', text: '#2b2226' }
   };
   const FONTS = {
-    elegancka: { name: 'Elegancka', head: 'Georgia, "Times New Roman", serif', body: 'Georgia, serif' },
-    nowoczesna: { name: 'Nowoczesna', head: 'Helvetica, Arial, sans-serif', body: 'Helvetica, Arial, sans-serif' },
-    odreczna: { name: 'Odręczna', head: '"Segoe Script", "Brush Script MT", "Comic Sans MS", cursive', body: '"Trebuchet MS", Arial, sans-serif' }
+    elegancka: { name: 'Elegancka', head: "Georgia, 'Times New Roman', serif", body: "Georgia, 'Times New Roman', serif" },
+    nowoczesna: { name: 'Nowoczesna', head: "'Helvetica Neue', Helvetica, Arial, sans-serif", body: "'Helvetica Neue', Helvetica, Arial, sans-serif" },
+    odreczna: { name: 'Odręczna', head: "'Segoe Script', 'Brush Script MT', 'Snell Roundhand', cursive", body: 'Georgia, serif' }
   };
   const FRAMES = { brak: { name: 'Bez ramki' }, cienka: { name: 'Cienka' }, podwojna: { name: 'Podwójna' }, przerywana: { name: 'Przerywana' } };
-  const SIZES = { S: 15, M: 17, L: 20 };
-  const DEFAULT_CUSTOM = { title: '', signature: '— Z najlepszymi życzeniami —', palette: 'domyslna', accent: '', font: '', decor: 'domyslna', frame: 'brak', size: 'M', align: 'left' };
+  const SIZES = { S: 15, M: 17, L: 19 };
+  const DEFAULT_CUSTOM = { title: '', signature: 'Z najlepszymi życzeniami', palette: 'domyslna', accent: '', font: '', art: 'domyslna', frame: 'brak', size: 'M', align: 'center' };
   const THEME_BASE = {
-    klasyczny: { bg: '#1F4D3A', card: '#FFFDF8', text: '#22272B', accent: '#8a6a1f', font: 'elegancka', title: 'Wesołych Świąt', decor: '✦ ❄ ✦', size: 34 },
-    nowoczesny: { bg: '#EEF1F0', card: '#FFFFFF', text: '#22272B', accent: '#A3262A', font: 'nowoczesna', title: 'Wesołych Świąt.', decor: '', size: 30 },
-    humor: { bg: '#A3262A', card: '#FFF8E7', text: '#2b1d10', accent: '#A3262A', font: 'odreczna', title: 'Ho, ho, ho!', decor: '🎄🦌🎅', size: 34 }
+    klasyczny: { bg: '#163d2e', card: '#FFFDF8', text: '#2a2a2a', accent: '#8a6a1f', font: 'elegancka', title: 'Wesołych Świąt', art: 'bombki', eyebrow: 'Boże Narodzenie' },
+    nowoczesny: { bg: '#e9e4da', card: '#FFFFFF', text: '#22272B', accent: '#1F4D3A', font: 'nowoczesna', title: 'Wesołych Świąt', art: 'choinki', eyebrow: 'Sezon świąteczny' },
+    humor: { bg: '#24346a', card: '#FFFFFF', text: '#1c2333', accent: '#c8323a', font: 'odreczna', title: 'Ho, ho, ho!', art: 'balwan', eyebrow: 'Uwaga, Święta!' },
+    gwiazda: { bg: '#0d1630', card: '#FBF8F1', text: '#22263a', accent: '#8a6a1f', font: 'elegancka', title: 'Magicznych Świąt', art: 'gwiazda', eyebrow: 'Boże Narodzenie' }
   };
 
   function renderCard(theme, body, customOverride) {
     const c = Object.assign({}, DEFAULT_CUSTOM, customOverride || state.custom || {});
-    const base = THEME_BASE[theme];
+    const base = THEME_BASE[theme] || THEME_BASE.klasyczny;
     const pal = PALETTES[c.palette] || {};
     const t = { bg: pal.bg || base.bg, card: pal.card || base.card, text: pal.text || base.text, accent: c.accent || pal.accent || base.accent };
     const font = FONTS[c.font] || FONTS[base.font];
-    const decor = DECOR[c.decor] == null ? base.decor : DECOR[c.decor];
+    const art = c.art === 'domyslna' || !ART[c.art] ? base.art : c.art;
     const border = { brak: 'none', cienka: `2px solid ${t.accent}`, podwojna: `6px double ${t.accent}`, przerywana: `3px dashed ${t.accent}` }[c.frame] || 'none';
+    const align = c.align === 'left' ? 'left' : 'center';
     const paras = esc(body).split(/\n{2,}/).map(x => x.replace(/\n/g, '<br>'));
-    const bar = theme === 'nowoczesny' ? `<div style="width:48px;height:6px;background:${t.accent};margin:0 auto 18px"></div>` : '';
-    const top = `${decor ? `<div style="font-size:32px;letter-spacing:8px;color:${t.accent}">${decor}</div>` : ''}${bar}<h1 style="margin:8px 0 0;font-family:${font.head};font-size:${base.size}px;color:${t.accent};font-weight:${c.font === 'elegancka' || (!c.font && theme === 'klasyczny') ? 'normal' : 'bold'}">${esc(c.title || base.title)}</h1>`;
-    const p = paras.map((x, i) => `<p style="margin:0 0 14px;${i === 0 ? 'font-weight:bold;' : ''}">${x}</p>`).join('');
-    return `<!DOCTYPE html><html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:${t.bg}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${t.bg}"><tr><td align="center" style="padding:28px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${t.card};border-radius:14px;border:${border}">
-<tr><td align="center" style="padding:36px 28px 12px">${top}</td></tr>
-<tr><td style="padding:16px 36px 8px;font-family:${font.body};font-size:${SIZES[c.size] || 17}px;line-height:1.6;color:${t.text};text-align:${c.align === 'center' ? 'center' : 'left'}">${p}</td></tr>
-${c.signature ? `<tr><td align="center" style="padding:8px 28px 32px;font-family:${font.head};font-size:16px;color:${t.accent}">${esc(c.signature).replace(/\n/g, '<br>')}</td></tr>` : '<tr><td style="padding:12px"></td></tr>'}
+    const greet = paras.shift() || '';
+    const p = paras.map(x => `<p style="margin:0 0 16px">${x}</p>`).join('');
+    const img = art === 'brak' ? '' : `<tr><td style="padding:0;line-height:0;font-size:0"><img src="${artUrl(art)}" width="600" alt="Świąteczna ilustracja" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:16px 16px 0 0"></td></tr>`;
+    const divider = `<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:14px auto 22px"><tr>
+<td style="width:56px;border-top:1px solid ${t.accent};opacity:.6"></td><td style="padding:0 10px;color:${t.accent};font-size:14px;line-height:1">&#10022;</td><td style="width:56px;border-top:1px solid ${t.accent};opacity:.6"></td></tr></table>`;
+    return `<!DOCTYPE html><html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kartka świąteczna</title></head>
+<body style="margin:0;padding:0;background:${t.bg};-webkit-text-size-adjust:100%">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${t.bg}"><tr><td align="center" style="padding:32px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:${t.card};border-radius:16px;border:${border};box-shadow:0 12px 40px rgba(0,0,0,.25)">
+${img}
+<tr><td align="center" style="padding:34px 40px 0">
+  <div style="font-family:${FONTS.nowoczesna.body};font-size:12px;letter-spacing:3px;text-transform:uppercase;color:${t.accent};opacity:.85">${esc(base.eyebrow)}</div>
+  <h1 style="margin:10px 0 0;font-family:${font.head};font-size:40px;line-height:1.15;font-weight:normal;color:${t.accent}">${esc(c.title || base.title)}</h1>
+  ${divider}
+</td></tr>
+<tr><td style="padding:0 48px 8px;font-family:${font.body};font-size:${SIZES[c.size] || 17}px;line-height:1.7;color:${t.text};text-align:${align}">
+  <p style="margin:0 0 16px;font-size:${(SIZES[c.size] || 17) + 3}px;font-weight:bold">${greet}</p>${p}
+</td></tr>
+${c.signature ? `<tr><td align="center" style="padding:10px 40px 36px;font-family:${font.head};font-style:italic;font-size:20px;color:${t.accent}">${esc(c.signature).replace(/\n/g, '<br>')}</td></tr>` : '<tr><td style="padding:16px"></td></tr>'}
+<tr><td style="height:8px;background:${t.accent};border-radius:0 0 14px 14px;font-size:0;line-height:0">&nbsp;</td></tr>
 </table></td></tr></table></body></html>`;
   }
 
@@ -220,7 +234,7 @@ ${c.signature ? `<tr><td align="center" style="padding:8px 28px 32px;font-family
       ? `<span class="swatch" style="background:${v.bg}"><span style="background:${v.card}"></span><span style="background:${v.accent}"></span></span>${v.name}`
       : `<span class="swatch swatch--theme" aria-hidden="true">✦</span>Z motywu`);
     $('#optFont').innerHTML = optionGroup('font', { '': { name: 'Z motywu' }, ...FONTS }, c.font, (k, v) => `<span style="font-family:${v.head || 'inherit'};font-size:1.1rem">${v.name}</span>`);
-    $('#optDecor').innerHTML = optionGroup('decor', DECOR, c.decor, (k, v) => k === 'domyslna' ? 'Z motywu' : k === 'brak' ? 'Brak' : `<span aria-hidden="true">${v}</span><span class="visually-hidden">${k}</span>`);
+    $('#optArt').innerHTML = optionGroup('art', ART, c.art, (k, v) => k === 'domyslna' ? 'Z motywu' : k === 'brak' ? v : `<img src="${artUrl(k)}" alt="" class="art-thumb">${v}`);
     $('#optFrame').innerHTML = optionGroup('frame', FRAMES, c.frame, (k, v) => v.name);
     $('#optSize').innerHTML = optionGroup('size', { S: 'Mały', M: 'Średni', L: 'Duży' }, c.size, (k, v) => v);
     $('#optAlign').innerHTML = optionGroup('align', { left: 'Do lewej', center: 'Do środka' }, c.align, (k, v) => v);

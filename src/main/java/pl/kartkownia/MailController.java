@@ -9,7 +9,12 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.core.io.ClassPathResource;
+
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Wysyłka pojedynczej kartki. Front wywołuje ten endpoint dla każdego adresata, co daje pasek postępu i ponawianie. */
@@ -17,6 +22,8 @@ import java.util.regex.Pattern;
 @RequestMapping("/api")
 public class MailController {
 
+    /** Obrazki kartek z /cards/*.png osadzamy w mailu jako załączniki inline (cid:), żeby wyświetlały się w Gmailu i Outlooku. */
+    private static final Pattern CARD_IMG = Pattern.compile("src=\"[^\"]*/cards/([a-z]+)\\.png\"");
     private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$");
 
     private final JavaMailSender mailSender;
@@ -44,7 +51,23 @@ public class MailController {
             helper.setFrom(from);
             helper.setTo(req.to().trim());
             helper.setSubject(req.subject() == null || req.subject().isBlank() ? "Wesołych Świąt!" : req.subject());
-            helper.setText(req.html(), true);
+            Set<String> images = new LinkedHashSet<>();
+            Matcher m = CARD_IMG.matcher(req.html());
+            StringBuilder html = new StringBuilder();
+            while (m.find()) {
+                String name = m.group(1);
+                if (new ClassPathResource("static/cards/" + name + ".png").exists()) {
+                    images.add(name);
+                    m.appendReplacement(html, "src=\"cid:card-" + name + "\"");
+                } else {
+                    m.appendReplacement(html, "src=\"\"");
+                }
+            }
+            m.appendTail(html);
+            helper.setText(html.toString(), true);
+            for (String name : images) {
+                helper.addInline("card-" + name, new ClassPathResource("static/cards/" + name + ".png"), "image/png");
+            }
             mailSender.send(msg);
             return ResponseEntity.ok(Map.of("ok", true, "message", "Wysłano"));
         } catch (MailAuthenticationException e) {
