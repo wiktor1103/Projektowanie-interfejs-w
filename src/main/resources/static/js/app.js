@@ -500,7 +500,7 @@
     const res = await sendOne(r, email);
     btn.disabled = false;
     $('#testStatus').innerHTML = res.ok
-      ? alertHtml('success', `Wysłano kartkę testową na ${esc(email)}. Otwórz <a href="http://localhost:8025" target="_blank" rel="noopener">skrzynkę Mailpit</a>, żeby ją zobaczyć.`)
+      ? alertHtml('success', `Wysłano kartkę testową na ${esc(email)}. Otwórz <a href="${esc(document.body.dataset.mailpit || "http://localhost:8026")}" target="_blank" rel="noopener">skrzynkę Mailpit</a>, żeby ją zobaczyć.`)
       : alertHtml('error', esc(res.message));
   });
   $('#sendAllBtn').addEventListener('click', openModal);

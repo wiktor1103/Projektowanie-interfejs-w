@@ -5,14 +5,18 @@ Java 21 + Spring Boot 3 (Web, Thymeleaf, Mail), HTML/CSS/JS, Mailpit jako lokaln
 
 Projekt ekranów, przepływu i architektury (z diagramami): [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md).
 
-## Uruchomienie
+## Uruchomienie (wystarczy Docker)
 
 ```bash
-docker compose up -d          # Mailpit: SMTP na 1025, skrzynka na http://localhost:8025
-mvn spring-boot:run           # aplikacja na http://localhost:8080
+docker compose up -d --build
 ```
 
+- aplikacja: http://localhost:8080
+- skrzynka Mailpit: http://localhost:8026
+
 Żadne prawdziwe maile nie wychodzą – wszystko trafia do Mailpit.
+
+Bez Dockera dla aplikacji (wymaga Javy 21 i Mavena): `docker compose up -d mailpit`, potem `mvn spring-boot:run`.
 
 ## Kreator
 

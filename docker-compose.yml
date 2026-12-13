@@ -2,5 +2,16 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     ports:
-      - "1025:1025"   # SMTP
-      - "8025:8025"   # podglad skrzynki: http://localhost:8025
+      - "8026:8025"   # podglad skrzynki: http://localhost:8026
+      - "1026:1025"   # SMTP dla uruchomienia bez Dockera (mvn spring-boot:run)
+
+  app:
+    build: .
+    depends_on:
+      - mailpit
+    ports:
+      - "8080:8080"   # aplikacja: http://localhost:8080
+    environment:
+      SPRING_MAIL_HOST: mailpit
+      SPRING_MAIL_PORT: "1025"
+      KARTKOWNIA_MAILPIT_URL: http://localhost:8026

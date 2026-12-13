@@ -6,7 +6,7 @@
   <title>Kartkownia – spersonalizowane kartki świąteczne</title>
   <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
 </head>
-<body>
+<body th:attr="data-mailpit=${mailpitUrl}">
 <a class="skip-link" href="#main">Przejdź do treści</a>
 
 <header class="topbar">
@@ -143,7 +143,7 @@
 
     <div class="card">
       <h2 class="h2">Wyślij kartkę testową</h2>
-      <p class="hint">Sprawdź, jak kartka wygląda w skrzynce, zanim wyślesz ją wszystkim. Wiadomości trafiają do Mailpit: <a href="http://localhost:8025" target="_blank" rel="noopener">localhost:8025</a>.</p>
+      <p class="hint">Sprawdź, jak kartka wygląda w skrzynce, zanim wyślesz ją wszystkim. Wiadomości trafiają do <a th:href="${mailpitUrl}" href="http://localhost:8026" target="_blank" rel="noopener">skrzynki Mailpit</a>.</p>
       <form id="testForm" class="test-form" novalidate>
         <div class="field">
           <label for="testEmail">Twój e-mail</label>
